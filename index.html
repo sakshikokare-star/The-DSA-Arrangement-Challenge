@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom Chaos – The DSA Arrangement Challenge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Game Header & Stats -->
+  <header class="game-header">
+    <div class="title-block">
+      <h1>CLASSROOM CHAOS</h1>
+      <p class="subtitle">The DSA Arrangement Challenge</p>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-card">
+        <span class="stat-label">Level</span>
+        <span class="stat-value" id="levelDisplay">1</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="scoreDisplay">0</span>
+      </div>
+      <div class="stat-card timer-card">
+        <span class="stat-label">Timer</span>
+        <span class="stat-value" id="timerDisplay">60s</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">DSA Ops</span>
+        <span class="stat-value" id="opsDisplay">0</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="startGameBtn" class="btn btn-primary">Start 60s Challenge</button>
+      <button id="resetGameBtn" class="btn btn-secondary">Reset</button>
+    </div>
+  </header>
+
+  <!-- Active Challenge / Status Banner -->
+  <section class="status-banner" id="statusBanner">
+    <span class="badge" id="challengeBadge">LEVEL 1</span>
+    <span id="statusMessage">Welcome! Select 5–30 students, generate the classroom, and practice DSA operations or start the 60s challenge.</span>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="main-grid">
+    <!-- Left Column: Queue & Stack -->
+    <aside class="side-panel">
+      <!-- 2. STUDENT ENTRY QUEUE (FIFO) -->
+      <section class="card queue-section">
+        <div class="card-header">
+          <h2>Student Entry Queue <span class="dsa-tag">FIFO</span></h2>
+        </div>
+        <div class="pointer-info">
+          <span>FRONT: <strong id="queueFrontDisplay">-1</strong></span>
+          <span>REAR: <strong id="queueRearDisplay">-1</strong></span>
+          <span>SIZE: <strong id="queueSizeDisplay">0</strong></span>
+        </div>
+        <div class="queue-input-row">
+          <input type="number" id="enqueueInput" placeholder="Roll # (optional)" min="1" max="999" />
+          <button id="enqueueSideBtn" class="btn btn-sm btn-info">ENQUEUE</button>
+          <button id="dequeueSideBtn" class="btn btn-sm btn-warning">DEQUEUE</button>
+        </div>
+        <div class="queue-container" id="queueContainer">
+          <div class="empty-msg">Queue is empty</div>
+        </div>
+      </section>
+
+      <!-- 3. TEMPORARY STACK (LIFO) -->
+      <section class="card stack-section">
+        <div class="card-header">
+          <h2>Temporary Stack <span class="dsa-tag">LIFO</span></h2>
+        </div>
+        <div class="pointer-info">
+          <span>TOP: <strong id="stackTopDisplay">-1</strong></span>
+          <span>SIZE: <strong id="stackSizeDisplay">0</strong></span>
+        </div>
+        <div class="stack-actions-row">
+          <button id="pushSideBtn" class="btn btn-sm btn-info">PUSH Selected</button>
+          <button id="popSideBtn" class="btn btn-sm btn-warning">POP to Seat</button>
+        </div>
+        <div class="stack-container" id="stackContainer">
+          <div class="empty-msg">Stack is empty</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Column: Classroom Array & Toolbox -->
+    <section class="center-panel">
+      <!-- 1. CLASSROOM SETUP (ARRAY) -->
+      <section class="card classroom-section">
+        <div class="card-header classroom-header">
+          <h2>Classroom Seating <span class="dsa-tag">ARRAY</span></h2>
+          <div class="setup-controls">
+            <label for="studentCountInput">Students (5–30):</label>
+            <input type="number" id="studentCountInput" min="5" max="30" value="10" />
+            <button id="generateClassroomBtn" class="btn btn-primary btn-sm">Generate</button>
+          </div>
+        </div>
+
+        <!-- Teacher Desk -->
+        <div class="teacher-area">
+          <div class="teacher-desk">
+            <span class="teacher-icon">👩‍🏫</span>
+            <span>TEACHER'S DESK (Front of Class)</span>
+          </div>
+        </div>
+
+        <!-- Classroom Seats Grid -->
+        <div class="classroom-grid" id="classroomGrid"></div>
+
+        <!-- Array Representation -->
+        <div class="array-bar">
+          <span class="array-label">Array:</span>
+          <code id="arrayDisplay">[]</code>
+        </div>
+      </section>
+
+      <!-- 4. DSA TOOLBOX -->
+      <section class="card toolbox-section">
+        <div class="card-header">
+          <h2>DSA Toolbox</h2>
+          <span class="selection-hint" id="selectionHint">Click a seat to select it for PUSH or SWAP.</span>
+        </div>
+        <div class="toolbox-buttons">
+          <button id="toolPushBtn" class="btn btn-tool">PUSH</button>
+          <button id="toolPopBtn" class="btn btn-tool">POP</button>
+          <button id="toolEnqueueBtn" class="btn btn-tool">ENQUEUE</button>
+          <button id="toolDequeueBtn" class="btn btn-tool">DEQUEUE</button>
+          <button id="toolSwapBtn" class="btn btn-tool btn-swap">SWAP (Select 2 Seats)</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- Right Column: Sorting, Searching, Emergency Challenges -->
+    <aside class="controls-panel">
+      <!-- 5. SORTING (Manual Bubble Sort) -->
+      <section class="card sorting-section">
+        <div class="card-header">
+          <h2>Sorting <span class="dsa-tag">Bubble Sort</span></h2>
+        </div>
+        <p class="section-desc">Manually sorts roll numbers in ascending order without <code>sort()</code>.</p>
+        <button id="bubbleSortBtn" class="btn btn-success full-width">Run Bubble Sort (Ascending)</button>
+        <div class="sort-status" id="sortStatus">Status: Ready</div>
+        <div class="sorted-array-box">
+          <span>Sorted Array:</span>
+          <code id="sortedArrayDisplay">-</code>
+        </div>
+      </section>
+
+      <!-- 6. SEARCHING -->
+      <section class="card searching-section">
+        <div class="card-header">
+          <h2>Searching</h2>
+        </div>
+        <div class="search-input-row">
+          <input type="number" id="searchInput" placeholder="Enter Roll Number" min="1" max="999" />
+        </div>
+        <div class="search-buttons">
+          <button id="linearSearchBtn" class="btn btn-info">Linear Search</button>
+          <button id="binarySearchBtn" class="btn btn-primary">Binary Search</button>
+        </div>
+        <div class="search-result" id="searchResult">Enter a roll number and choose a search method.</div>
+      </section>
+
+      <!-- 7. EMERGENCY CHALLENGES -->
+      <section class="card challenges-section">
+        <div class="card-header">
+          <h2>Emergency Challenges</h2>
+        </div>
+        <div class="challenge-buttons">
+          <button id="evenFirstBtn" class="btn btn-challenge">A. Even Roll Numbers First</button>
+          <button id="reverseSeatingBtn" class="btn btn-challenge">B. Reverse Seating</button>
+          <button id="descendingOrderBtn" class="btn btn-challenge">C. Descending Order</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Game Result Modal -->
+  <div class="modal-overlay hidden" id="resultModal">
+    <div class="modal-card">
+      <h2 id="modalTitle">Challenge Complete!</h2>
+      <p id="modalSubtitle">Great job organizing the classroom!</p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span>Time Taken</span>
+          <strong id="modalTime">0s</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Operations Used</span>
+          <strong id="modalOps">0</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Final Score</span>
+          <strong id="modalScore">0</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="modalPlayAgainBtn" class="btn btn-primary">Play Again</button>
+        <button id="modalCloseBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
